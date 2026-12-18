@@ -1,0 +1,18 @@
+{
+  "id": "demo.notas",
+  "publisher": "demo",
+  "version": "1.0.0",
+  "api": "^1.0.0",
+  "title": "Notas del equipo",
+  "description": "Guía local del workspace.",
+  "icon": "file",
+  "permissions": [],
+  "settings": [],
+  "views": [
+    {
+      "kind": "text",
+      "label": "Guía",
+      "text": "Mi primera extensión de Argos Core"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "argos-core-sdk",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test conformidad.test.mjs"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "semver": "7.8.6"
+  }
+}

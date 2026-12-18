@@ -84,6 +84,8 @@ test('rechaza manifiestos incoherentes', () => {
     (m) => (m.contributes.sidebar = []),
     (m) => (m.script = 'x'),
     (m) => (m.contributes.settings = [{ id: 'modo', label: 'Modo', type: 'enum', default: 'c', options: ['a', 'b'] }]),
+    (m) => (m.core = '>=0.2.0 || >=1.0.0'),
+    (m) => (m.core = '0.2.0 - 1.0.0'),
   ];
   for (const cambiar of casos) {
     const m = base();

@@ -27,6 +27,9 @@ export function validarManifiesto(m) {
   const permisos = new Set(m.permissions);
 
   if (!m.id.startsWith(m.publisher + '.')) problemas.push('id debe empezar por publisher.');
+  for (const campo of ['api', 'core'])
+    if (m[campo].includes('||') || m[campo].includes(' - '))
+      problemas.push(`${campo}: Core no admite rangos con || ni con «a - b».`);
   const minima = semver.validRange(m.api) && semver.minVersion(m.api);
   if (!minima || minima.major !== 2) problemas.push('api debe ser un rango de la versión 2.');
   if (!semver.validRange(m.core)) problemas.push('core no es un rango semver válido.');

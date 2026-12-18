@@ -1,0 +1,36 @@
+{
+  "name": "@argos/ui",
+  "version": "2.0.0",
+  "description": "Tipos del objeto argos y registro de la interfaz de un módulo como elemento personalizado",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=20.0.0",
+    "@angular/elements": ">=20.0.0",
+    "@angular/platform-browser": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/elements": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "rxjs": "~7.8.0",
+    "typescript": "~6.0.2"
+  }
+}

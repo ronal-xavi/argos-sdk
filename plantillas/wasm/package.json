@@ -1,0 +1,13 @@
+{
+  "name": "__ELEMENTO__",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "cargo build --release --target wasm32-unknown-unknown --manifest-path backend/Cargo.toml",
+    "validar": "argos validar .",
+    "empaquetar": "argos empaquetar ."
+  },
+  "devDependencies": {
+    "@argos/sdk": "https://github.com/ronal-xavi/argos-sdk/releases/download/v__SDK__/argos-sdk-__SDK__.tgz"
+  }
+}

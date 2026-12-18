@@ -1,0 +1,24 @@
+{
+  "name": "__ELEMENTO__-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "ng build"
+  },
+  "dependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/compiler": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/elements": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "@argos/ui": "https://github.com/ronal-xavi/argos-sdk/releases/download/v__SDK__/argos-ui-__SDK__.tgz",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.0.5",
+    "@angular/cli": "^22.0.5",
+    "@angular/compiler-cli": "^22.0.0",
+    "typescript": "~6.0.2"
+  }
+}

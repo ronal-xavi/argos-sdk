@@ -1,0 +1,250 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/ronal-xavi/argos-sdk/esquemas/manifiesto.schema.json",
+  "title": "Manifiesto de un módulo de Argos (API 2)",
+  "type": "object",
+  "required": [
+    "id",
+    "publisher",
+    "version",
+    "api",
+    "core",
+    "title",
+    "description",
+    "icon",
+    "contributes",
+    "activation",
+    "permissions"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "identificador": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$" },
+    "etiqueta": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "vistaTexto": {
+      "type": "object",
+      "required": ["kind", "label", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "text" },
+        "label": { "$ref": "#/definitions/etiqueta" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 8000 }
+      }
+    },
+    "vistaArbol": {
+      "type": "object",
+      "required": ["kind", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "tree" },
+        "label": { "$ref": "#/definitions/etiqueta" }
+      }
+    },
+    "vistaEventos": {
+      "type": "object",
+      "required": ["kind", "label", "source", "event"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "events" },
+        "label": { "$ref": "#/definitions/etiqueta" },
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,31}\\.[a-z][a-z0-9-]{1,47}$"
+        },
+        "event": { "$ref": "#/definitions/identificador" }
+      }
+    },
+    "vistaFormulario": {
+      "type": "object",
+      "required": ["kind", "label", "method", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "form" },
+        "label": { "$ref": "#/definitions/etiqueta" },
+        "method": { "type": "string", "pattern": "^[a-z][A-Za-z0-9_.-]{0,63}$" },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "type"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/definitions/identificador" },
+              "label": { "$ref": "#/definitions/etiqueta" },
+              "type": { "enum": ["integer", "number", "text"] },
+              "default": { "type": ["string", "number"] }
+            }
+          }
+        },
+        "publish": { "$ref": "#/definitions/identificador" }
+      }
+    },
+    "ajusteBooleano": {
+      "type": "object",
+      "required": ["id", "label", "type", "default"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/identificador" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "type": { "const": "boolean" },
+        "default": { "type": "boolean" }
+      }
+    },
+    "ajusteTexto": {
+      "type": "object",
+      "required": ["id", "label", "type", "default"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/identificador" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "type": { "const": "string" },
+        "default": { "type": "string", "maxLength": 2000 }
+      }
+    },
+    "ajusteOpciones": {
+      "type": "object",
+      "required": ["id", "label", "type", "default", "options"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/identificador" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "type": { "const": "enum" },
+        "default": { "type": "string" },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}\\.[a-z][a-z0-9-]{1,47}$" },
+    "publisher": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$" },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "api": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "core": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "icon": { "type": "string", "pattern": "^recursos/(?!.*\\.\\.)[A-Za-z0-9._/-]+\\.svg$" },
+    "ui": {
+      "type": "object",
+      "required": ["element", "entry"],
+      "additionalProperties": false,
+      "properties": {
+        "element": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)+$" },
+        "entry": { "type": "string", "pattern": "^ui/(?!.*\\.\\.)[A-Za-z0-9._/-]+\\.m?js$" }
+      }
+    },
+    "backend": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "entry"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "sidecar" },
+            "entry": { "type": "string", "pattern": "^backend/[A-Za-z0-9._-]+$" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "entry"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "wasm" },
+            "entry": { "type": "string", "pattern": "^backend/[A-Za-z0-9._-]+\\.wasm$" }
+          }
+        }
+      ]
+    },
+    "contributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sidebar": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/definitions/identificador" },
+              "label": { "type": "string", "minLength": 1, "maxLength": 40 }
+            }
+          }
+        },
+        "commands": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*){2,4}$" },
+              "label": { "$ref": "#/definitions/etiqueta" },
+              "key": {
+                "type": "string",
+                "pattern": "^(Cmd\\+)?(Ctrl\\+)?(Alt\\+)?(Shift\\+)?([A-Z0-9]|F[1-9]|F1[0-2]|Enter|Escape|Tab|Space|Backspace|Delete|Up|Down|Left|Right|[,.;/=`'\\[\\]-])$"
+              }
+            }
+          }
+        },
+        "settings": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "oneOf": [
+              { "$ref": "#/definitions/ajusteBooleano" },
+              { "$ref": "#/definitions/ajusteTexto" },
+              { "$ref": "#/definitions/ajusteOpciones" }
+            ]
+          }
+        },
+        "views": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "oneOf": [
+              { "$ref": "#/definitions/vistaTexto" },
+              { "$ref": "#/definitions/vistaArbol" },
+              { "$ref": "#/definitions/vistaEventos" },
+              { "$ref": "#/definitions/vistaFormulario" }
+            ]
+          }
+        }
+      }
+    },
+    "activation": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["onOpen", "onCommand", "onStartup"] }
+    },
+    "permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "workspace.read",
+          "workspace.write",
+          "process.spawn",
+          "network",
+          "terminal",
+          "secrets",
+          "events.publish",
+          "events.subscribe"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "ejemplo.lector",
+  "publisher": "ejemplo",
+  "version": "2.0.0",
+  "api": "^2.0.0",
+  "core": ">=0.2.0 <1.0.0",
+  "title": "Lector",
+  "description": "Lee archivos de texto del workspace con un explorador de solo lectura.",
+  "icon": "recursos/icono.svg",
+  "contributes": {
+    "sidebar": [{ "id": "lector", "label": "Lector" }],
+    "views": [{ "kind": "tree", "label": "Explorar" }],
+    "settings": [
+      { "id": "ocultos", "label": "Mostrar archivos ocultos", "type": "boolean", "default": false }
+    ]
+  },
+  "activation": ["onOpen"],
+  "permissions": ["workspace.read"]
+}

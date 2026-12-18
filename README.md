@@ -1,48 +1,80 @@
-# Extensiones de Argos Core · API 1.0.0
+# SDK de Argos · API 2
 
-El Core interpreta el manifiesto y crea las vistas con la paleta, la tipografía y la densidad del usuario. La API admite vistas de lectura, texto, cálculo y resultados. Para agregar un módulo con estas capacidades basta con instalar un paquete firmado.
+Herramientas, contratos y plantillas para crear módulos de [Argos Core](https://github.com/ronal-xavi/argos-core). Un módulo se compila por separado, se empaqueta en un `.argos` firmado y Core lo instala desde el [catálogo](https://github.com/ronal-xavi/argos-catalogo) o desde un archivo.
 
-## Crear y probar una extensión
+| Carpeta | Contenido |
+| --- | --- |
+| [esquemas](esquemas) | Manifiesto `argos.json`, `contenido.json` del paquete, catálogo y protocolo del sidecar |
+| [cli](cli) | Comando `argos`: `nuevo`, `validar`, `empaquetar`, `firmar`, `verificar`, `clave` y `entorno` |
+| [bibliotecas/ui](bibliotecas/ui) | `@argos/ui`: tipos del objeto `argos` y `registrarModulo()` |
+| [bibliotecas/sidecar](bibliotecas/sidecar) | Crate `argos-sidecar`: protocolo del sidecar y utilidades de rutas y Git |
+| [bibliotecas/ui-componentes](bibliotecas/ui-componentes) | Componentes compartidos entre módulos (se completa en la fase 4) |
+| [plantillas](plantillas) | Módulos de partida: `ui`, `wasm` y `sidecar` |
+| [ejemplos](ejemplos) | Lector, Cálculo y Resultados |
+| [entorno](entorno) | Servidor local para probar la interfaz con los estilos de Core |
+| [doc](doc) | [Paquete y manifiesto](doc/paquete.md), [interfaz](doc/interfaz.md), [sidecar](doc/sidecar.md) y [Wasm](doc/wasm.md) |
 
-Desde la raíz de la distribución, tras ejecutar `npm ci --prefix sdk`, copia [el ejemplo](ejemplo/argos.json) a una carpeta nueva. Cambia `id`, `publisher`, `title`, `description` y `views`. Deja el manifiesto en la raíz bajo el nombre `argos.json`. La herramienta genera un archivo nuevo y rechaza sobrescribir uno existente.
+## Crear un módulo
+
+El repositorio [argos-modulo-plantilla](https://github.com/ronal-xavi/argos-modulo-plantilla) es una plantilla de GitHub con la estructura de un módulo sidecar. También puedes generarlo con el CLI:
 
 ```sh
-node sdk/argos.mjs verificar sdk/ejemplo/notas.argos
-node sdk/argos.mjs empaquetar sdk/ejemplo /tmp/notas.argos
-node sdk/argos.mjs verificar /tmp/notas.argos
-node --test sdk/conformidad.test.mjs
+npx --package=https://github.com/ronal-xavi/argos-sdk/releases/download/v2.0.0/argos-sdk-2.0.0.tgz \
+  argos nuevo sidecar argos.mi-modulo
 ```
 
-En **Extensiones → Instalar desde archivo**, revisa el editor y los permisos. Para probar una actualización usa [la versión 1.1](ejemplo/notas-1.1.argos) después de [la 1.0](ejemplo/notas.argos). El Core incorpora el comando `demo.notas.abrir` mientras la extensión está activa. Para publicar una actualización conserva la identidad y aumenta la versión. Al actualizar o retornar a la versión anterior, vuelve a activar el paquete en los otros workspaces donde lo necesites.
+Todos los módulos tienen la misma estructura:
 
-## Contrato
+```
+argos-modulo-<nombre>/
+├── argos.json      manifiesto
+├── README.md
+├── CHANGELOG.md
+├── ui/             interfaz Angular compilada como elemento personalizado
+├── backend/        sidecar en Rust o biblioteca Wasm (opcional)
+├── recursos/       icono.svg
+├── doc/            documentación adicional (opcional)
+└── .github/workflows/publicar.yml
+```
 
-El [esquema del manifiesto](manifest.schema.json) y el [validador](validar.mjs) describen los campos aceptados. Usa identificadores en minúsculas de la forma `editor.nombre` y un rango de API compatible con `^1.0.0`. Los campos desconocidos, las claves de ajustes repetidas y los permisos ausentes o sobrantes invalidan el paquete. El validador final está en [Rust](../proyecto/src-tauri/src/application/extensiones.rs).
+## Depender del SDK
 
-| Vista | Campos propios | Permisos precisos | Referencia |
-| --- | --- | --- | --- |
-| `text` | `text` como texto plano | Ninguno | [Notas](ejemplo/argos.json) |
-| `tree` | Árbol y previsualización integrados | `workspace.list`, `documents.open` | [Lector](../proyecto/catalogo/compatibilidad/lector/argos.json) |
-| `wasm` | `entry` en la raíz y `publish` opcional en la vista | `wasm.run`, además de `events.publish` si publica | [Cálculo](../proyecto/catalogo/compatibilidad/calculo/argos.json) |
-| `events` | `source` identifica al emisor | `events.subscribe` | [Resultados](../proyecto/catalogo/compatibilidad/resultados/argos.json) |
-| `native` | `bridge` reservado al catálogo de esta compilación | `native.compat` | [Archivos](../modulos/archivos/argos.json) |
+Los módulos fijan la versión del SDK por tag. No se publica en npm ni en crates.io.
 
-Cada vista lleva `kind` y `label`. Se admiten de 1 a 32 vistas y hasta 32 ajustes booleanos con `id`, `label` y `default`. Los ajustes se guardan por workspace. El árbol interpreta `ocultos` y el cálculo interpreta `hex`. Los textos se muestran como datos. Las extensiones externas carecen de acceso directo a la shell, a Tauri y a la red.
+```jsonc
+// package.json
+"devDependencies": { "@argos/sdk": "https://github.com/ronal-xavi/argos-sdk/releases/download/v2.0.0/argos-sdk-2.0.0.tgz" }
+// ui/package.json
+"dependencies": { "@argos/ui": "https://github.com/ronal-xavi/argos-sdk/releases/download/v2.0.0/argos-ui-2.0.0.tgz" }
+```
 
-El Core valida el workspace registrado, la revisión del registro, la identidad y el permiso antes y después de cada operación del SDK. Lector usa las reglas de rutas y archivos protegidos del workspace. Las respuestas obsoletas se descartan. En cada ventana se guardan en memoria hasta 50 resultados numéricos de la sesión. Para recibirlos, activa Cálculo y Resultados antes de ejecutar la operación. Cambiar de workspace, de revisión o de modo seguro invalida los resultados anteriores.
+```toml
+# backend/Cargo.toml
+argos-sidecar = { git = "https://github.com/ronal-xavi/argos-sdk", tag = "v2.0.0" }
+```
 
-## ABI de cálculo
+## Firma
 
-El único punto de entrada es `main.wasm`, con un máximo de 65 536 bytes. Debe exportar `run(i32, i32) -> i32`. Se permiten secciones personalizadas, tipos, funciones, exportaciones y código. Se excluyen memoria lineal, tablas, arranque automático e importaciones. El instalador hace una ejecución de prueba con dos unos.
+Todos los paquetes y el catálogo se firman con una clave Ed25519 del editor. La clave privada vive en `~/.config/argos-sdk/editor.pem` y nunca entra en un repositorio. Core lleva la clave pública embebida en su binario: `argos clave publica` la muestra en el mismo formato.
 
-El [supervisor Rust](../proyecto/src-tauri/src/adapters/ejecutor.rs) ejecuta el [auxiliar fijo](../proyecto/host/ejecutar.cjs) en un proceso por solicitud. Se busca Node en `/opt/homebrew/bin/node`, `/usr/local/bin/node` y `/usr/bin/node`. Se limpia el entorno y se limita la generación antigua del heap de V8 a 32 MiB. La memoria total del proceso puede superar ese valor. El supervisor corta una ejecución bloqueada tras dos segundos. Se descarta la salida de error del proceso.
+Para publicar desde GitHub Actions, guarda la clave como secreto del repositorio del módulo:
 
-El [protocolo 1](protocolo.schema.json) usa un objeto JSON por entrada estándar con `protocol`, `id`, `a`, `b` y `wasm` en base64. La respuesta lleva `protocol`, `id` y `value`. Rust comprueba la correlación y traduce fallos a `codigo` y `mensaje` para la interfaz.
+```sh
+gh secret set ARGOS_EDITOR_PEM --repo ronal-xavi/argos-modulo-<nombre> < ~/.config/argos-sdk/editor.pem
+```
 
-## Firma y distribución
+Si pierdes la clave tendrás que publicar una versión de Core con otra clave y volver a firmar todos los módulos. Guarda una copia de seguridad cifrada.
 
-Un archivo `.argos` externo es un objeto JSON con `payload` y `signature` en base64. Los bytes de `payload` contienen el JSON UTF-8 con `manifest` y, cuando corresponde, `wasm` en base64. La firma Ed25519 cubre esos bytes exactos. El Core limita el campo `payload` a 160 000 caracteres.
+## Desarrollar el SDK
 
-Esta edición usa una sola clave pública local en `proyecto/catalogo/editor.pub`. El campo `publisher` declara un espacio de nombres y todos los paquetes deben estar firmados por ese editor de confianza. La clave privada de firma reside fuera del proyecto en `~/.config/argos-sdk/editor.pem`. Solo la máquina que la conserva puede firmar para este catálogo. Los paquetes de ejemplo ya firmados se pueden verificar e instalar sin ella.
+```sh
+npm install
+npm test                                     # esquemas, paquetes, catálogo y plantillas
+cargo test --manifest-path bibliotecas/sidecar/Cargo.toml
+npm run build --prefix bibliotecas/ui
+npm run empaquetar                           # dist/argos-sdk-<v>.tgz y dist/argos-ui-<v>.tgz
+```
 
-Cuando cambia el catálogo oficial, el mantenedor ejecuta `node sdk/argos.mjs catalogo` y recompila la aplicación. Las entradas Angular oficiales añaden un campo `vista`. La huella SHA-256 de todo el contenedor se fija en la compilación. El Core coteja esa huella además de verificar el manifiesto. La herramienta de empaquetado externo rechaza el uso de `bridge`.
+Para publicar una versión: sube la versión en `package.json` y `bibliotecas/ui/package.json`, crea el tag `v<versión>`, ejecuta `npm run empaquetar` y adjunta los dos `.tgz` al release.
+
+La API 1 (paquetes JSON con vistas declarativas) está en el tag [v1.0.0](https://github.com/ronal-xavi/argos-sdk/tree/v1.0.0). Core la mantiene solo para los módulos todavía integrados.

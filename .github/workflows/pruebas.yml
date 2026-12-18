@@ -1,0 +1,28 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - name: argos-sidecar
+        working-directory: bibliotecas/sidecar
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+      - name: '@argos/ui'
+        working-directory: bibliotecas/ui
+        run: |
+          npm ci
+          npm run build

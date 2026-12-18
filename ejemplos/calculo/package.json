@@ -1,0 +1,13 @@
+{
+  "name": "ejemplo-calculo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "cargo build --release --target wasm32-unknown-unknown --manifest-path backend/Cargo.toml",
+    "validar": "argos validar .",
+    "empaquetar": "argos empaquetar ."
+  },
+  "devDependencies": {
+    "@argos/sdk": "file:../.."
+  }
+}

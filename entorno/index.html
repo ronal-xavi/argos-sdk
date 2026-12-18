@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Entorno de módulo · Argos</title>
+    <link rel="stylesheet" href="/estilos/core.css" />
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: grid;
+        grid-template-rows: auto 1fr;
+      }
+      #barra {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--line);
+        font: 13px var(--f-ui, system-ui);
+      }
+      #panel {
+        min-height: 0;
+        overflow: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="barra">
+      <strong id="titulo">Módulo</strong>
+      <span id="estado"></span>
+      <span style="flex: 1"></span>
+      <button class="btn" id="tema" type="button">Cambiar tema</button>
+    </div>
+    <main id="panel"></main>
+    <script type="module">
+      const m = await (await fetch('/argos.json')).json();
+      const { ws } = await (await fetch('/contexto')).json();
+      document.getElementById('titulo').textContent = `${m.title} · ${m.id} ${m.version}`;
+      document.getElementById('tema').onclick = () => {
+        const html = document.documentElement;
+        html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+      };
+      document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light';
+      const oyentes = new Map();
+      new EventSource('/eventos').onmessage = (e) => {
+        const { evento, datos } = JSON.parse(e.data);
+        for (const fn of oyentes.get(evento) ?? []) fn(datos);
+      };
+      const manejadores = new Map();
+      const ajustes = Object.fromEntries((m.contributes.settings ?? []).map((a) => [a.id, a.default]));
+      const quitar = (mapa, clave, fn) => () => mapa.get(clave)?.delete(fn);
+      const agregar = (mapa, clave, fn) => {
+        if (!mapa.has(clave)) mapa.set(clave, new Set());
+        mapa.get(clave).add(fn);
+        return quitar(mapa, clave, fn);
+      };
+      const nada = () => () => {};
+      const argos = {
+        api: '2.0.0',
+        modulo: { id: m.id, version: m.version },
+        workspace: { actual: () => ws, alCambiar: nada },
+        async invocar(metodo, params) {
+          const r = await fetch('/invocar', { method: 'POST', body: JSON.stringify({ metodo, params }) });
+          const cuerpo = await r.json();
+          if (!r.ok) throw cuerpo;
+          return cuerpo.ok;
+        },
+        escuchar: (evento, fn) => agregar(oyentes, evento, fn),
+        eventos: { publicar: (n, d) => console.info('[evento]', n, d), suscribir: nada },
+        comandos: { manejar: (id, fn) => (manejadores.set(id, fn), () => manejadores.delete(id)) },
+        ajustes: { leer: (id) => ajustes[id], alCambiar: nada },
+        permisos: { tiene: (p) => m.permissions.includes(p), alCambiar: nada },
+        avisos: {
+          info: (t) => (document.getElementById('estado').textContent = t),
+          error: (t) => (document.getElementById('estado').textContent = '⚠ ' + t),
+          confirmar: async (t) => confirm(t),
+        },
+        terminal: { abrir: async () => console.info('[terminal] no disponible en el entorno') },
+        barra: { titulo: (s) => console.info('[título]', s), estado: (i) => console.info('[estado]', i) },
+        ventana: { estadoInicial: () => null, alDesacoplar: nada },
+      };
+      window.argosEntorno = { argos, comandos: manejadores };
+      if (m.ui) {
+        await import('/' + m.ui.entry);
+        await customElements.whenDefined(m.ui.element);
+        const elemento = document.createElement(m.ui.element);
+        elemento.argos = argos;
+        document.getElementById('panel').append(elemento);
+      } else {
+        document.getElementById('panel').textContent =
+          'Este módulo usa vistas declarativas: pruébalo instalándolo en Core.';
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+[package]
+name = "argos-sidecar"
+version = "2.0.0"
+description = "Protocolo entre Argos Core y el sidecar de un módulo, más utilidades de rutas y Git"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "warn"

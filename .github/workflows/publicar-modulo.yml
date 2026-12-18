@@ -1,0 +1,67 @@
+# Workflow reutilizable: compila un módulo, lo empaqueta, lo firma y adjunta el .argos al release.
+# Cada módulo lo llama desde su .github/workflows/publicar.yml.
+name: Publicar módulo
+
+on:
+  workflow_call:
+    secrets:
+      ARGOS_EDITOR_PEM:
+        description: Clave privada Ed25519 del editor, en PEM
+        required: true
+
+jobs:
+  publicar:
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar la clave del editor
+        env:
+          ARGOS_EDITOR_PEM: ${{ secrets.ARGOS_EDITOR_PEM }}
+        run: |
+          if [ -z "$ARGOS_EDITOR_PEM" ]; then
+            echo "::error::Falta el secreto ARGOS_EDITOR_PEM. Añádelo con: gh secret set ARGOS_EDITOR_PEM < ~/.config/argos-sdk/editor.pem"
+            exit 1
+          fi
+
+      - name: Comprobar el tag
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(node -p "require('./argos.json').version")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::El tag $GITHUB_REF_NAME no coincide con la versión $version de argos.json"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add wasm32-unknown-unknown
+
+      - name: Dependencias
+        run: |
+          npm ci
+          if [ -f ui/package.json ]; then npm ci --prefix ui; fi
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Empaquetar y firmar
+        env:
+          ARGOS_EDITOR_PEM: ${{ secrets.ARGOS_EDITOR_PEM }}
+        run: npx argos empaquetar .
+
+      - name: Publicar en el release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "Versión ${GITHUB_REF_NAME#v}"
+          gh release upload "$GITHUB_REF_NAME" dist/*.argos --clobber

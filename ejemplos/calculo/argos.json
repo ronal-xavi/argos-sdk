@@ -1,0 +1,28 @@
+{
+  "id": "ejemplo.calculo",
+  "publisher": "ejemplo",
+  "version": "2.0.0",
+  "api": "^2.0.0",
+  "core": ">=0.2.0 <1.0.0",
+  "title": "Cálculo",
+  "description": "Multiplica dos enteros con WebAssembly local y publica el resultado.",
+  "icon": "recursos/icono.svg",
+  "backend": { "kind": "wasm", "entry": "backend/main.wasm" },
+  "contributes": {
+    "sidebar": [{ "id": "calculo", "label": "Cálculo" }],
+    "views": [
+      {
+        "kind": "form",
+        "label": "Multiplicar",
+        "method": "multiplicar",
+        "fields": [
+          { "id": "a", "label": "Primer entero", "type": "integer", "default": 6 },
+          { "id": "b", "label": "Segundo entero", "type": "integer", "default": 7 }
+        ],
+        "publish": "resultado"
+      }
+    ]
+  },
+  "activation": ["onOpen"],
+  "permissions": ["events.publish"]
+}

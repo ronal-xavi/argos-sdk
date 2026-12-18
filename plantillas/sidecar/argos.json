@@ -1,0 +1,21 @@
+{
+  "id": "__ID__",
+  "publisher": "__PUBLISHER__",
+  "version": "0.1.0",
+  "api": "^2.0.0",
+  "core": ">=0.2.0 <1.0.0",
+  "title": "__TITULO__",
+  "description": "Describe en una frase lo que hace __TITULO__.",
+  "icon": "recursos/icono.svg",
+  "ui": { "element": "__ELEMENTO__", "entry": "ui/main.js" },
+  "backend": { "kind": "sidecar", "entry": "backend/__BINARIO__" },
+  "contributes": {
+    "sidebar": [{ "id": "__NOMBRE__", "label": "__TITULO__" }],
+    "commands": [{ "id": "__ID__.saludar", "label": "__TITULO__: Saludar" }],
+    "settings": [
+      { "id": "nombre", "label": "Nombre para el saludo", "type": "string", "default": "mundo" }
+    ]
+  },
+  "activation": ["onOpen", "onCommand"],
+  "permissions": ["workspace.read"]
+}

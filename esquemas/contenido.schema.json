@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/ronal-xavi/argos-sdk/esquemas/contenido.schema.json",
+  "title": "contenido.json de un paquete .argos (formato 2)",
+  "description": "Lista firmada de los archivos del paquete. firma.sig es la firma Ed25519 de los bytes exactos de este archivo.",
+  "type": "object",
+  "required": ["format", "id", "version", "arch", "files"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 2 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}\\.[a-z][a-z0-9-]{1,47}$" },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "arch": { "enum": ["aarch64-apple-darwin", "any"] },
+    "files": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 2000,
+      "propertyNames": {
+        "pattern": "^(?!/)(?!.*(^|/)\\.\\.?(/|$))(?!contenido\\.json$)(?!firma\\.sig$)[A-Za-z0-9._@+ ()/-]{1,240}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["sha256", "size"],
+        "additionalProperties": false,
+        "properties": {
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "size": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

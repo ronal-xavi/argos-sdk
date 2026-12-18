@@ -1,0 +1,18 @@
+{
+  "id": "ejemplo.resultados",
+  "publisher": "ejemplo",
+  "version": "2.0.0",
+  "api": "^2.0.0",
+  "core": ">=0.2.0 <1.0.0",
+  "title": "Resultados",
+  "description": "Muestra los resultados que publica Cálculo en esta sesión.",
+  "icon": "recursos/icono.svg",
+  "contributes": {
+    "sidebar": [{ "id": "resultados", "label": "Resultados" }],
+    "views": [
+      { "kind": "events", "label": "Resultados", "source": "ejemplo.calculo", "event": "resultado" }
+    ]
+  },
+  "activation": ["onOpen"],
+  "permissions": ["events.subscribe"]
+}

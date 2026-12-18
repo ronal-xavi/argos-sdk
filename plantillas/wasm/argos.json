@@ -1,0 +1,27 @@
+{
+  "id": "__ID__",
+  "publisher": "__PUBLISHER__",
+  "version": "0.1.0",
+  "api": "^2.0.0",
+  "core": ">=0.2.0 <1.0.0",
+  "title": "__TITULO__",
+  "description": "Describe en una frase lo que hace __TITULO__.",
+  "icon": "recursos/icono.svg",
+  "backend": { "kind": "wasm", "entry": "backend/main.wasm" },
+  "contributes": {
+    "sidebar": [{ "id": "__NOMBRE__", "label": "__TITULO__" }],
+    "views": [
+      {
+        "kind": "form",
+        "label": "Sumar",
+        "method": "sumar",
+        "fields": [
+          { "id": "a", "label": "Primer número", "type": "integer", "default": 2 },
+          { "id": "b", "label": "Segundo número", "type": "integer", "default": 3 }
+        ]
+      }
+    ]
+  },
+  "activation": ["onOpen"],
+  "permissions": []
+}

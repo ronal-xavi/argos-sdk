@@ -20,7 +20,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test pruebas/",
+    "test": "node --test pruebas/*.test.mjs",
     "empaquetar": "node scripts/empaquetar-sdk.mjs"
   },
   "dependencies": {

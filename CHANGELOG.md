@@ -1,5 +1,11 @@
 # Cambios
 
+## 2.1.0
+
+- `argos-sidecar`: `Contexto::emisor()` devuelve un `Emisor` clonable para emitir eventos después de responder (vigilantes de archivos, tareas largas).
+- El validador rechaza rangos `api` y `core` con `||` o `a - b`, que Core no admite.
+- CI compatible con Node 24.
+
 ## 2.0.0
 
 - API 2 de módulos: interfaz como elemento personalizado, backend sidecar o Wasm, contribuciones declaradas y permisos nuevos.

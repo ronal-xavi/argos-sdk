@@ -1,6 +1,6 @@
 [package]
 name = "argos-sidecar"
-version = "2.0.0"
+version = "2.1.0"
 description = "Protocolo entre Argos Core y el sidecar de un módulo, más utilidades de rutas y Git"
 edition = "2024"
 rust-version = "1.90"

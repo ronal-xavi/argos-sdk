@@ -26,5 +26,5 @@ mod servidor;
 mod utf8;
 
 pub use error::{ArgosError, Error, Resultado};
-pub use servidor::{Contexto, Inicio, Modulo, ModuloInfo, PROTOCOLO, Workspace};
+pub use servidor::{Contexto, Emisor, Inicio, Modulo, ModuloInfo, PROTOCOLO, Workspace};
 pub use utf8::Utf8Partido;

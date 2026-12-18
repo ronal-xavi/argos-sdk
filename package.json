@@ -1,6 +1,6 @@
 {
   "name": "@argos/sdk",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Esquemas, CLI y plantillas para crear módulos de Argos Core (API 2)",
   "private": true,
   "type": "module",

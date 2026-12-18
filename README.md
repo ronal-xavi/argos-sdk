@@ -19,7 +19,7 @@ Herramientas, contratos y plantillas para crear módulos de [Argos Core](https:/
 El repositorio [argos-modulo-plantilla](https://github.com/ronal-xavi/argos-modulo-plantilla) es una plantilla de GitHub con la estructura de un módulo sidecar. También puedes generarlo con el CLI:
 
 ```sh
-npx --package=https://github.com/ronal-xavi/argos-sdk/releases/download/v2.0.0/argos-sdk-2.0.0.tgz \
+npx --package=https://github.com/ronal-xavi/argos-sdk/releases/download/v2.1.0/argos-sdk-2.1.0.tgz \
   argos nuevo sidecar argos.mi-modulo
 ```
 
@@ -43,14 +43,14 @@ Los módulos fijan la versión del SDK por tag. No se publica en npm ni en crate
 
 ```jsonc
 // package.json
-"devDependencies": { "@argos/sdk": "https://github.com/ronal-xavi/argos-sdk/releases/download/v2.0.0/argos-sdk-2.0.0.tgz" }
+"devDependencies": { "@argos/sdk": "https://github.com/ronal-xavi/argos-sdk/releases/download/v2.1.0/argos-sdk-2.1.0.tgz" }
 // ui/package.json
-"dependencies": { "@argos/ui": "https://github.com/ronal-xavi/argos-sdk/releases/download/v2.0.0/argos-ui-2.0.0.tgz" }
+"dependencies": { "@argos/ui": "https://github.com/ronal-xavi/argos-sdk/releases/download/v2.1.0/argos-ui-2.1.0.tgz" }
 ```
 
 ```toml
 # backend/Cargo.toml
-argos-sidecar = { git = "https://github.com/ronal-xavi/argos-sdk", tag = "v2.0.0" }
+argos-sidecar = { git = "https://github.com/ronal-xavi/argos-sdk", tag = "v2.1.0" }
 ```
 
 ## Firma

@@ -1,6 +1,6 @@
 {
   "name": "@argos/ui",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Tipos del objeto argos y registro de la interfaz de un módulo como elemento personalizado",
   "private": true,
   "type": "module",

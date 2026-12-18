@@ -95,6 +95,22 @@ pub struct Contexto {
     canal: Arc<Canal>,
 }
 
+/// Emisor de eventos que sobrevive a la petición. Se puede clonar y mover a otros hilos.
+#[derive(Clone)]
+pub struct Emisor(Arc<Canal>);
+
+impl Emisor {
+    /// Envía un evento a la interfaz del módulo (`argos.escuchar`).
+    pub fn emitir(&self, evento: &str, datos: impl Serialize) {
+        let datos = serde_json::to_value(datos).unwrap_or(Value::Null);
+        self.0.enviar(&json!({
+            "jsonrpc": "2.0",
+            "method": "argos/evento",
+            "params": {"evento": evento, "datos": datos}
+        }));
+    }
+}
+
 impl Contexto {
     pub fn workspace(&self) -> Option<&Workspace> {
         self.ws.as_ref()
@@ -134,12 +150,13 @@ impl Contexto {
 
     /// Envía un evento a la interfaz del módulo (`argos.escuchar`).
     pub fn emitir(&self, evento: &str, datos: impl Serialize) {
-        let datos = serde_json::to_value(datos).unwrap_or(Value::Null);
-        self.canal.enviar(&json!({
-            "jsonrpc": "2.0",
-            "method": "argos/evento",
-            "params": {"evento": evento, "datos": datos}
-        }));
+        self.emisor().emitir(evento, datos);
+    }
+
+    /// Canal para emitir eventos después de responder, por ejemplo desde un vigilante de
+    /// archivos o una tarea larga en otro hilo.
+    pub fn emisor(&self) -> Emisor {
+        Emisor(self.canal.clone())
     }
 
     /// Lee un secreto propio del módulo del llavero de macOS. Requiere el permiso `secrets`.
@@ -401,6 +418,13 @@ mod tests {
                 Ok(true)
             })
             .metodo("secreto", |ctx: &Contexto, _: Value| ctx.secreto("token"))
+            .metodo("diferido", |ctx: &Contexto, _: Value| {
+                let emisor = ctx.emisor();
+                thread::spawn(move || emisor.emitir("tarde", json!({"ok": true})))
+                    .join()
+                    .unwrap();
+                Ok(true)
+            })
     }
 
     const INICIO: &str = r#"{"jsonrpc":"2.0","id":1,"method":"argos/iniciar","params":{"protocolo":1,"core":"0.2.0","modulo":{"id":"argos.hola","version":"1.0.0"},"datos":"/tmp/datos"}}"#;
@@ -419,6 +443,7 @@ mod tests {
             invocar(3, "escribir", r#"["workspace.read"]"#, "null"),
             invocar(4, "otro", "[]", "null"),
             invocar(5, "saludar", "[]", "{}"),
+            invocar(6, "diferido", "[]", "null"),
         ]
         .join("\n");
         let salida = Buzon::default();
@@ -437,6 +462,11 @@ mod tests {
             mensajes
                 .iter()
                 .any(|m| m["method"] == "argos/evento" && m["params"]["datos"]["a"] == "Ana")
+        );
+        assert!(
+            mensajes
+                .iter()
+                .any(|m| m["method"] == "argos/evento" && m["params"]["evento"] == "tarde")
         );
     }
 

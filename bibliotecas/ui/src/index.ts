@@ -89,6 +89,11 @@ export interface ArgosApi {
 
   /** Requiere el permiso terminal. */
   readonly terminal: {
+    /**
+     * Solicita una pestaña de terminal. El directorio debe quedar dentro del
+     * workspace actual (o la carpeta personal si no hay workspace).
+     * El comando se ejecuta en la shell de inicio y la sesión termina cuando sale.
+     */
     abrir(opciones?: { cwd?: string; comando?: string }): Promise<void>;
   };
 

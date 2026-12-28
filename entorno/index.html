@@ -59,7 +59,7 @@
       };
       const nada = () => () => {};
       const argos = {
-        api: '2.0.0',
+        api: '2.1.0',
         modulo: { id: m.id, version: m.version },
         workspace: { actual: () => ws, alCambiar: nada },
         async invocar(metodo, params) {
@@ -78,7 +78,7 @@
           error: (t) => (document.getElementById('estado').textContent = '⚠ ' + t),
           confirmar: async (t) => confirm(t),
         },
-        terminal: { abrir: async () => console.info('[terminal] no disponible en el entorno') },
+        terminal: { abrir: async () => { throw new Error('La terminal requiere Argos Core de escritorio'); } },
         barra: { titulo: (s) => console.info('[título]', s), estado: (i) => console.info('[estado]', i) },
         ventana: { estadoInicial: () => null, alDesacoplar: nada },
       };

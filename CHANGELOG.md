@@ -1,5 +1,9 @@
 # Cambios
 
+## 2.2.0
+
+- La API 2.1 incorpora las opciones de terminal `titulo` y `alEstado` y los controles `mostrar()` y `cerrar()` por sesión. Requiere Core 0.3.3 para estas funciones.
+
 ## 2.1.0
 
 - `argos-sidecar`: `Contexto::emisor()` devuelve un `Emisor` clonable para emitir eventos después de responder (vigilantes de archivos, tareas largas).

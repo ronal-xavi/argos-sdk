@@ -10,7 +10,20 @@ import { createApplication } from '@angular/platform-browser';
 import { createCustomElement } from '@angular/elements';
 
 /** Versión de la API que describen estos tipos. */
-export const API_ARGOS = '2.0.0';
+export const API_ARGOS = '2.1.0';
+
+export type EstadoSesionTerminal = 'abriendo' | 'lista' | 'terminada' | 'fallida' | 'cerrada';
+export interface ControlTerminal {
+  mostrar(): void;
+  cerrar(): void;
+}
+export interface OpcionesTerminal {
+  cwd?: string;
+  comando?: string;
+  titulo?: string;
+  /** Solo para esta pestaña. El programa anuncia que está listo con OSC 777;argos-lista BEL. */
+  alEstado?: (estado: EstadoSesionTerminal, control: ControlTerminal) => void;
+}
 
 export type Desuscribir = () => void;
 
@@ -94,7 +107,7 @@ export interface ArgosApi {
      * workspace actual (o la carpeta personal si no hay workspace).
      * El comando se ejecuta en la shell de inicio y la sesión termina cuando sale.
      */
-    abrir(opciones?: { cwd?: string; comando?: string }): Promise<void>;
+    abrir(opciones?: OpcionesTerminal): Promise<void>;
   };
 
   readonly barra: {

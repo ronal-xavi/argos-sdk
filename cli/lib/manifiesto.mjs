@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const semver = require('semver');
 
 /** Versión de la API de módulos que describe este SDK. */
-export const API = '2.0.0';
+export const API = '2.1.0';
 
 /** Nombre del elemento personalizado que corresponde a un id: `argos.git` → `argos-git`. */
 export function elementoDe(id) {
